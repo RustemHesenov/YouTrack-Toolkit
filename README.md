@@ -8,17 +8,68 @@
 
 An open-source (MIT) Chrome extension (Manifest V3) for [YouTrack](https://www.jetbrains.com/youtrack/). No accounts, no servers, no tracking.
 
-[**Chrome Web Store**]() · [Installation](#installation) · [Report a bug](../../issues) · [Changelog](#changelog)
+[**Chrome Web Store**]() · [Screenshots](#screenshots) · [Installation](#installation) · [Report a bug](../../issues) · [Changelog](#changelog)
 
 </div>
 
 ---
+
+## Screenshots
+
+Click an image to see it full size.
+
+### Attachment preview
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/01-attachment-preview-button.png"><img src="docs/screenshots/01-attachment-preview-button.png" alt="Preview button next to an attachment link" width="100%"></a><br>
+<sub>Preview button next to an attachment link</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/02-attachment-pdf-preview.png"><img src="docs/screenshots/02-attachment-pdf-preview.png" alt="PDF preview with page counter and zoom" width="100%"></a><br>
+<sub>PDF preview with page counter and zoom</sub>
+</td>
+</tr>
+</table>
+
+### Voice messages
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/03-voice-mic-button.png"><img src="docs/screenshots/03-voice-mic-button.png" alt="1. Click the microphone in the comment toolbar" width="100%"></a><br>
+<sub>1. Click the microphone in the comment toolbar</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/04-voice-recording.png"><img src="docs/screenshots/04-voice-recording.png" alt="2. Record, then press Stop" width="100%"></a><br>
+<sub>2. Record, then press Stop</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/05-voice-attach.png"><img src="docs/screenshots/05-voice-attach.png" alt="3. Play it back and attach it to the comment" width="100%"></a><br>
+<sub>3. Play it back and attach it to the comment</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="docs/screenshots/06-voice-comment.png"><img src="docs/screenshots/06-voice-comment.png" alt="4. Play the posted voice message" width="100%"></a><br>
+<sub>4. Play the posted voice message</sub>
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+<a href="docs/screenshots/07-voice-player.png"><img src="docs/screenshots/07-voice-player.png" alt="5. Listen at 1×, 1.5× or 2× speed" width="50%"></a><br>
+<sub>5. Listen at 1×, 1.5× or 2× speed</sub>
+</td>
+</tr>
+</table>
 
 ## Features
 
 ### Attachment preview
 - A **Preview** button appears on attachment tiles and next to attachment links; clicking the file opens the preview too.
 - **Word documents (`.docx`)** are shown as a readable page, including embedded images.
+- **Old Word documents (`.doc`)** are shown as text only, without formatting or images.
 - **PDF files** are rendered page by page, with a page counter and zoom (30 % – 400 %).
 - **Audio files** (`mp3`, `m4a`, `wav`, `ogg`, `oga`, `opus`, `aac`, and the extension's own `voice-*.webm` recordings) play with **1× / 1.5× / 2×** speed.
 - **Ctrl / Cmd / Shift / Alt + click** skips the preview and does what YouTrack normally does.
@@ -84,18 +135,21 @@ background.js    Service worker: registers content scripts for added sites
 content.js       Preview buttons, preview window, voice recorder
 inject.js        Page-world helper that hands the recording to YouTrack's attach flow
 popup.html/js    Toolbar popup: enable and remove sites
-viewer.html/js   Viewer page for .docx, .pdf and audio
+viewer.html/js   Viewer page for .docx, .doc, .pdf and audio
 viewer.css       Viewer styles
+doc.js           Text reader for old .doc files
 lib/             pdf.js (official legacy build) and mammoth.js, unmodified
 icons/           Extension icons
+docs/            Screenshots used in this README
 ```
 
 After editing a file, reload the extension on `chrome://extensions` and refresh the YouTrack tab.
 
-To build a store package, zip the contents of the project folder without `.git`, `.DS_Store` and `__MACOSX`.
+To build a store package, zip the contents of the project folder without `.git`, `docs`, `.DS_Store` and `__MACOSX`.
 
 ## Changelog
 
+- **1.4.0** — Text preview for old `.doc` files. Fixed the microphone button placement and the *View text* button on attachment cards. Removed the subtitle in the popup.
 - **1.3.0** — Renamed to *Toolkit for YouTrack*. PDF preview works on older Chrome versions again. Ordinary links that merely mention a file name are no longer intercepted. A voice message is no longer discarded when attaching cannot be confirmed, and goes to the editor whose mic you used. Fixed in-document links in `.docx`, a double microphone request and the popup status.
 - **1.2.2** — Icon uses the real YouTrack logo shape with a small play badge.
 - **1.2.1** — Fixed a duplicate mic button; new YouTrack-style icon.
