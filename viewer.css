@@ -18,6 +18,8 @@ body { display: flex; flex-direction: column; }
 .docx-page td, .docx-page th { border: 1px solid #d3d5db; padding: 4px 8px; vertical-align: top; }
 .docx-page h1, .docx-page h2, .docx-page h3 { line-height: 1.25; }
 .docx-page a { color: #315fbd; }
+.doc-note { margin: 0 0 20px; padding: 8px 12px; border-radius: 4px; background: #f7f8fa; color: #6c707e; font-size: 12px; }
+.doc-text { white-space: pre-wrap; tab-size: 4; }
 
 /* PDF */
 #pages { padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }

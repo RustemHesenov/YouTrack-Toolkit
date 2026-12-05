@@ -1,4 +1,4 @@
-// viewer.html — .docx / .pdf / audio göstərici. Faylı content script postMessage ilə ötürür.
+// viewer.html — .docx / .doc / .pdf / audio göstərici. Faylı content script postMessage ilə ötürür.
 const $ = (id) => document.getElementById(id);
 const getURL = (p) => (globalThis.chrome?.runtime?.getURL ? chrome.runtime.getURL(p) : new URL(p, location.href).href);
 
@@ -48,6 +48,26 @@ async function showDocx(buffer) {
   } else {
     page.append(...body.childNodes);
   }
+  content.append(page);
+  hideStatus();
+}
+
+/* -------------------------------- DOC ------------------------------- */
+async function showDoc(buffer) {
+  const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+  if (head[0] === 0x50 && head[1] === 0x4B) return showDocx(buffer); // a .docx saved with a .doc name
+  const { extractDocText } = await import('./doc.js');
+  const text = extractDocText(buffer).trim();
+
+  const page = document.createElement('article');
+  page.className = 'docx-page';
+  const note = document.createElement('p');
+  note.className = 'doc-note';
+  note.textContent = 'Text-only preview of an old .doc file: formatting and images are not shown.';
+  const body = document.createElement('div');
+  body.className = 'doc-text';
+  body.textContent = text || '(The document is empty or could not be read.)';
+  page.append(note, body);
   content.append(page);
   hideStatus();
 }
@@ -247,6 +267,7 @@ window.addEventListener('message', async (e) => {
   statusEl.textContent = 'Opening…';
   try {
     if (d.kind === 'docx') await showDocx(d.buffer);
+    else if (d.kind === 'doc') await showDoc(d.buffer);
     else if (d.kind === 'pdf') await showPdf(d.buffer);
     else if (d.kind === 'audio') showAudio(d.buffer, d.name);
     else showError('Unsupported file type.');

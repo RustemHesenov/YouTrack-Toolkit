@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Toolkit for YouTrack",
-  "version": "1.3.0",
-  "description": "Open-source toolkit for YouTrack: preview .docx and .pdf attachments and add voice messages to comments.",
+  "version": "1.4.0",
+  "description": "Open-source toolkit for YouTrack: preview Word and PDF attachments and add voice messages to comments.",
   "homepage_url": "https://github.com/RustemHesenov/YouTrack-Toolkit",
   "minimum_chrome_version": "111",
   "icons": {

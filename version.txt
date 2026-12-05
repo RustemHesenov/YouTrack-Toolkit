@@ -1,9 +1,10 @@
 Toolkit for YouTrack
 Open source (MIT): https://github.com/RustemHesenov/YouTrack-Toolkit
-Version: 1.3.0
-Released: 2026-12-05
+Version: 1.4.0
+Released: 2026-12-06
 
 Changelog
+1.4.0 - Text preview for old .doc files; fixed mic button placement and the View text button on attachment cards; removed popup subtitle.
 1.3.0 - New name; PDF preview on older Chrome; ordinary links no longer intercepted; safer voice message attaching; .docx internal links, popup status and WebAssembly fixes.
 1.2.2 - Icon now uses the real YouTrack logo shape (with a small play badge).
 1.2.1 - Fixed duplicate mic button; new YouTrack-style icon.

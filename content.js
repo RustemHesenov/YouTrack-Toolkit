@@ -1,5 +1,5 @@
 /* Toolkit for YouTrack — content script (open source, MIT)
- * 1) Adds a native-looking "Preview" button next to .docx / .pdf / audio attachments
+ * 1) Adds a native-looking "Preview" button next to .docx / .doc / .pdf / audio attachments
  * 2) Adds a microphone button to the comment toolbar to record a voice message and attach it as a file
  */
 (() => {
@@ -13,12 +13,13 @@
    *  File types
    * ---------------------------------------------------------------- */
   const AUDIO_EXT = ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'opus', 'aac', 'webm'];
-  const EXT_RE = new RegExp(`^\\s*(.+?\\.(docx|pdf|${AUDIO_EXT.join('|')}))(?:\\s|$|\\?|&)`, 'i');
+  const EXT_RE = new RegExp(`^\\s*(.+?\\.(docx|doc|pdf|${AUDIO_EXT.join('|')}))(?:\\s|$|\\?|&)`, 'i');
   const VOICE_PREFIX = 'voice-';
 
   function kindOf(name) {
     const ext = name.split('.').pop().toLowerCase();
     if (ext === 'docx') return 'docx';
+    if (ext === 'doc') return 'doc';
     if (ext === 'pdf') return 'pdf';
     if (ext === 'webm') return name.toLowerCase().startsWith(VOICE_PREFIX) ? 'audio' : null; // other .webm may be video
     return AUDIO_EXT.includes(ext) ? 'audio' : null;
@@ -302,7 +303,7 @@
 
   // Plain click on a previewable file opens the preview (download is one click away in the modal).
   // Ctrl/Cmd/Shift/Alt+click keeps YouTrack's default behaviour.
-  const TILE_ACTIONS = '[data-test="edit-button"],[data-test="download-attachment-button"],[data-test="attachment-menu"],.ytpro-tile-btn,.ytpro-icon-btn';
+  const TILE_ACTIONS = '[data-test="view-text-button"],[data-test="edit-button"],[data-test="download-attachment-button"],[data-test="attachment-menu"],.ytpro-tile-btn,.ytpro-icon-btn';
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const target = e.target;
@@ -612,15 +613,17 @@
     }
     const keep = new Set();
     for (const [container, attach] of chosen) {
-      const wrap = attach.closest('[data-test="ring-tooltip"]') || attach;
+      // Insert next to the whole toolbar item: YouTrack wraps the button in a tooltip <span>
+      const parent = attach.parentElement;
+      const wrap = attach.closest('[data-test="ring-tooltip"]') || (parent.children.length === 1 ? parent : attach);
       const existing = container.querySelector('.ytpro-mic-wrap');
       if (existing) {
         keep.add(existing);
         micAnchor = micAnchor || existing.querySelector('button');
         continue;
       }
-      const w = document.createElement(wrap.tagName.toLowerCase());
-      w.className = (wrap.className || '') + ' ytpro-mic-wrap';
+      const w = document.createElement(wrap === attach ? 'span' : wrap.tagName.toLowerCase()); // never nest buttons
+      w.className = (wrap === attach ? '' : `${wrap.className || ''} `) + 'ytpro-mic-wrap';
       const b = document.createElement('button');
       b.type = 'button';
       b.tabIndex = -1;
