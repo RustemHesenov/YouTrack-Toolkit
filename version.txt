@@ -4,9 +4,9 @@ Version: 1.3.0
 Released: 2026-12-05
 
 Changelog
-1.3.0 - New name; PDF preview on older Chrome; ordinary links no longer intercepted; safer voice message attaching; .docx internal links, popup status and WebAssembly fixes; youtrack.etsn.az no longer enabled by default.
+1.3.0 - New name; PDF preview on older Chrome; ordinary links no longer intercepted; safer voice message attaching; .docx internal links, popup status and WebAssembly fixes.
 1.2.2 - Icon now uses the real YouTrack logo shape (with a small play badge).
 1.2.1 - Fixed duplicate mic button; new YouTrack-style icon.
 1.2.0 - Clicking a .docx/.pdf/audio file (link or attachment tile) opens the preview directly. Ctrl/Cmd/Shift/Alt+click keeps the default behaviour; Download is in the preview header.
-1.1.0 - English UI, native YouTrack look (Ring UI), preview button on attachment tiles, mic button in comment toolbar, attach via YouTrack native flow, youtrack.etsn.az enabled by default.
+1.1.0 - English UI, native YouTrack look (Ring UI), preview button on attachment tiles, mic button in comment toolbar, attach via YouTrack native flow.
 1.0.0 - Initial release: .docx/.pdf preview, audio playback, voice message recorder.
