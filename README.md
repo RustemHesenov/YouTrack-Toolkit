@@ -1,12 +1,12 @@
 <div align="center">
 
-# YouTrack Toolkit
+# Toolkit for YouTrack
 
-**A growing toolkit of small quality-of-life upgrades for YouTrack.**
+**A growing, open-source toolkit of small quality-of-life upgrades for YouTrack.**
 
-Preview attachments without downloading them, leave voice comments — and more to come. A lightweight Chrome extension (Manifest V3) for [YouTrack](https://www.jetbrains.com/youtrack/): no accounts, no servers, no tracking.
+Preview attachments without downloading them, leave voice comments — and more to come. A lightweight, open-source (MIT) Chrome extension (Manifest V3) for [YouTrack](https://www.jetbrains.com/youtrack/): no accounts, no servers, no tracking.
 
-[**Install from Chrome Web Store**](https://chromewebstore.google.com/detail/REPLACE_WITH_YOUR_ID) · [Report a bug](../../issues) · [Changelog](#changelog)
+[**Install**](#installation) · [Report a bug](../../issues) · [Changelog](#changelog)
 
 </div>
 
@@ -21,7 +21,7 @@ Preview attachments without downloading them, leave voice comments — and more 
 
 YouTrack is powerful, but daily work is full of small frictions. Reviewing an issue often means opening a spec in a `.docx` or `.pdf` — and every time you have to download the file, find it in your Downloads folder and open it in another app. And when a quick voice explanation would beat three paragraphs of typing, there is no way to record one.
 
-YouTrack Toolkit removes these frictions one by one, right inside the page and in YouTrack's own look and feel. Each feature is small, focused and works on its own; the toolkit grows over time (see the [roadmap](#roadmap)).
+Toolkit for YouTrack removes these frictions one by one, right inside the page and in YouTrack's own look and feel. Each feature is small, focused and works on its own; the toolkit grows over time (see the [roadmap](#roadmap)).
 
 ## Features
 
@@ -52,9 +52,6 @@ More features are planned, and the list below will grow. Have an idea or a pet p
 
 ## Installation
 
-### From the Chrome Web Store (recommended)
-Install from the [Chrome Web Store page](https://chromewebstore.google.com/detail/REPLACE_WITH_YOUR_ID) and open any YouTrack issue.
-
 ### From source
 1. Download or clone this repository.
 2. Open `chrome://extensions` and switch on **Developer mode**.
@@ -79,6 +76,7 @@ Requires **Chrome 111 or newer**. Other Chromium-based browsers (Edge, Brave, �
 
 Short version: **your data never leaves your browser and your YouTrack.**
 
+- Open source: every line is in this repository, so you can check these claims yourself.
 - No analytics, telemetry, ads or remote code. No external servers of any kind.
 - Attachments are fetched from *your* YouTrack with your existing session, then rendered locally inside an extension page.
 - In `.docx` previews, external (remote) images are not loaded — only images embedded in the file are shown.
@@ -107,7 +105,7 @@ inject.js        Page-world helper that hands the recording to YouTrack's attach
 popup.html/js    Toolbar popup: enable / remove sites
 viewer.html/js   Viewer page (extension iframe) for .docx / .pdf / audio
 viewer.css       Viewer styles
-lib/             pdf.js and mammoth.js (bundled, unmodified)
+lib/             pdf.js (official legacy build) and mammoth.js, bundled unmodified
 icons/           Extension icons
 ```
 
@@ -117,6 +115,7 @@ To build a store package, zip the contents of the project folder (without `.git`
 
 ## Changelog
 
+- **1.3.0** — Renamed to *Toolkit for YouTrack*. PDF preview works on older Chrome versions again. Ordinary links that merely mention a file name are no longer intercepted. A voice message is no longer discarded when attaching cannot be confirmed, and goes to the editor whose mic you used. Fixed in-document links in `.docx`, a double microphone request and the popup status. `youtrack.etsn.az` is no longer enabled by default (use *Enable on this site*).
 - **1.2.2** — Icon uses the real YouTrack logo shape with a small play badge.
 - **1.2.1** — Fixed a duplicate mic button; new YouTrack-style icon.
 - **1.2.0** — Clicking a `.docx` / `.pdf` / audio file (link or tile) opens the preview directly. Modifier-click keeps the default behaviour; Download moved into the preview header.
@@ -139,4 +138,4 @@ Bug reports, feature ideas and pull requests are welcome. For bugs, please inclu
 
 ---
 
-<sub>YouTrack Toolkit is an independent project and is **not affiliated with, endorsed by or sponsored by JetBrains**. YouTrack and JetBrains are trademarks of JetBrains s.r.o.</sub>
+<sub>Toolkit for YouTrack is an independent project and is **not affiliated with, endorsed by or sponsored by JetBrains**. YouTrack and JetBrains are trademarks of JetBrains s.r.o.</sub>

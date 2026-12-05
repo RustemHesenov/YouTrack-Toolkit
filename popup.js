@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULT_RE = /^https:\/\/([^/]+\.)?(youtrack\.cloud|myjetbrains\.com|etsn\.az)$/i;
+const DEFAULT_RE = /^https:\/\/([^/]+\.)?(youtrack\.cloud|myjetbrains\.com)$/i;
 
 async function getSites() {
   return (await chrome.storage.local.get('sites')).sites || [];

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>YouTrack PRO</title>
+<title>Toolkit for YouTrack</title>
 <style>
   body { font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; width: 320px; margin: 0; padding: 16px; color: #27282e; background: #fff; }
   h1 { font-size: 15px; margin: 0 0 4px; }
@@ -17,15 +17,18 @@
   li button { width: auto; background: transparent; color: #cc3645; padding: 0 8px; height: 22px; }
   li button:hover { background: #fdeef0; }
   ul:empty { display: none; }
+  footer { margin-top: 12px; font-size: 12px; }
+  a { color: #315fbd; }
 </style>
 </head>
 <body>
-  <h1>YouTrack PRO</h1>
+  <h1>Toolkit for YouTrack</h1>
   <div class="muted">.docx / .pdf preview · voice messages</div>
   <div id="status">…</div>
   <button id="enable" hidden>Enable on this site</button>
   <div class="muted" id="listTitle" hidden style="margin-top:12px">Added sites:</div>
   <ul id="sites"></ul>
+  <footer class="muted">Open source (MIT) · <a href="https://github.com/RustemHesenov/YouTrack-Toolkit" target="_blank" rel="noopener noreferrer">GitHub</a><br>Not affiliated with JetBrains.</footer>
   <script src="popup.js"></script>
 </body>
 </html>

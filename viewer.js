@@ -27,8 +27,8 @@ function sanitize(html) {
       }
       if (child.tagName === 'A') {
         const href = child.getAttribute('href') || '';
-        if (/^(https?:|mailto:|#)/i.test(href)) { child.target = '_blank'; child.rel = 'noopener noreferrer'; }
-        else child.removeAttribute('href');
+        if (/^(https?:|mailto:)/i.test(href)) { child.target = '_blank'; child.rel = 'noopener noreferrer'; }
+        else if (!href.startsWith('#')) child.removeAttribute('href'); // '#…' stays inside the preview
       }
       if (child.tagName === 'IMG' && !/^data:image\//i.test(child.getAttribute('src') || '')) child.remove();
       else walk(child);
@@ -91,7 +91,13 @@ async function showPdf(buffer) {
   const fitScale = () => Math.max(0.2, (content.clientWidth - 32) / firstVp.width);
 
   const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) render(e.target);
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      render(e.target).catch((err) => {
+        console.error('[Toolkit for YouTrack]', err);
+        showError(`Could not display this PDF: ${err.message || err}`);
+      });
+    }
   }, { root: content, rootMargin: '800px 0px' });
 
   async function render(wrap) {
@@ -218,10 +224,19 @@ function showAudio(buffer, name) {
 }
 
 /* ------------------------------ mesajlaşma -------------------------- */
+// viewer.html is web-accessible, so any website can frame it: accept messages only from YouTrack.
+const DEFAULT_ORIGIN_RE = /^https:\/\/([^/]+\.)?(youtrack\.cloud|myjetbrains\.com)(:\d+)?$/i;
+
+async function isTrustedOrigin(origin) {
+  if (origin === location.origin || DEFAULT_ORIGIN_RE.test(origin)) return true;
+  const stored = await globalThis.chrome?.storage?.local.get('sites');
+  return !!stored?.sites?.includes(origin.replace(/:\d+$/, ''));
+}
+
 window.addEventListener('message', async (e) => {
   if (e.source !== window.parent) return;
   const d = e.data;
-  if (!d) return;
+  if (!d || !(await isTrustedOrigin(e.origin))) return;
   if (d.type === 'ytpro-error') return showError(d.message || 'Something went wrong.');
   if (d.type !== 'ytpro-open') return;
 
@@ -236,7 +251,7 @@ window.addEventListener('message', async (e) => {
     else if (d.kind === 'audio') showAudio(d.buffer, d.name);
     else showError('Unsupported file type.');
   } catch (err) {
-    console.error('[YouTrack PRO]', err);
+    console.error('[Toolkit for YouTrack]', err);
     showError(`Could not open file: ${err.message || err}`);
   }
 });

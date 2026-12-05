@@ -1,4 +1,4 @@
-/* YouTrack PRO — content script
+/* Toolkit for YouTrack — content script (open source, MIT)
  * 1) Adds a native-looking "Preview" button next to .docx / .pdf / audio attachments
  * 2) Adds a microphone button to the comment toolbar to record a voice message and attach it as a file
  */
@@ -24,12 +24,17 @@
     return AUDIO_EXT.includes(ext) ? 'audio' : null;
   }
 
+  // YouTrack serves uploaded files from these paths. Matching on the link text alone would
+  // hijack ordinary links, e.g. an issue titled "Cannot open report.pdf".
+  const FILE_PATH_RE = /\/(api\/files|_persistent)\//;
+
   function linkInfo(a) {
     const raw = a.getAttribute('href');
     if (!raw || raw.startsWith('#') || /^(javascript|mailto|tel):/i.test(raw)) return null;
     let url;
     try { url = new URL(a.href); } catch (_) { return null; }
     if (url.origin !== location.origin) return null;
+    if (!a.hasAttribute('download') && !FILE_PATH_RE.test(url.pathname)) return null;
 
     let pathName = '';
     try { pathName = decodeURIComponent(url.pathname.split('/').pop() || ''); } catch (_) {}
@@ -353,12 +358,17 @@
     return null;
   }
 
+  // Returns true only if something on the page handled the drop (called preventDefault)
   function attachViaDrop(target, file) {
     const dt = new DataTransfer();
     dt.items.add(file);
+    let handled = false;
     for (const type of ['dragenter', 'dragover', 'drop']) {
-      target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      const ev = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt });
+      const notCancelled = target.dispatchEvent(ev);
+      if (type === 'drop') handled = !notCancelled;
     }
+    return handled;
   }
 
   function fileToBase64(file) {
@@ -370,13 +380,21 @@
     });
   }
 
+  // The editor whose mic button was used, as long as it is still on the page
+  function micEditor() {
+    if (!activeMic || !activeMic.isConnected) return null;
+    const attach = findAttachButton(activeMic);
+    if (!attach) return null;
+    return [...editorContainer(attach).querySelectorAll(EDITABLE_SEL)].find(isVisible) || null;
+  }
+
   async function attachToComment(file) {
-    const editor = findEditor();
+    const editor = micEditor() || findEditor();
     if (!editor) {
       toast('Comment field not found. Click into the "Write a comment" field first.', true);
       return false;
     }
-    const btn = findAttachButton(editor);
+    const btn = (activeMic && activeMic.isConnected && findAttachButton(activeMic)) || findAttachButton(editor);
     if (btn) {
       // Preferred: drive YouTrack's own "Attach files" flow via the page-world helper (inject.js)
       const b64 = await fileToBase64(file);
@@ -397,9 +415,13 @@
       }
       btn.removeAttribute('data-ytpro-target');
     }
-    attachViaDrop(editor, file); // fallback
-    toast('Voice message dropped into the comment field. Click "Add comment" to send it.');
-    return true;
+    // Fallback. A handled drop is still no proof of an upload, so the recording is always kept.
+    if (attachViaDrop(editor, file)) {
+      toast('Check that the voice message appeared in the comment. The recording is kept until you delete it.', false, 8000);
+    } else {
+      toast('Could not attach the voice message. Use "Download" and attach the file manually.', true, 8000);
+    }
+    return false;
   }
 
   // --- recorder state ---
@@ -412,6 +434,9 @@
   let tick = null;
   let recorded = null; // { file, seconds }
   let micAnchor = null; // toolbar mic button, if any
+  let activeMic = null; // mic button the current recording belongs to
+  let starting = false; // waiting for the microphone
+  const currentMic = () => (activeMic && activeMic.isConnected ? activeMic : micAnchor);
 
   const pad = (n) => String(n).padStart(2, '0');
   const fmt = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
@@ -424,7 +449,7 @@
     rec.textContent = '';
     if (state === 'idle') {
       if (!micAnchor) { // fallback floating button
-        const b = mkBtn('', 'primary fab', startRecording, 'Record a voice message (YouTrack PRO)');
+        const b = mkBtn('', 'primary fab', startRecording, 'Record a voice message (Toolkit for YouTrack)');
         b.innerHTML = ICON.mic;
         rec.append(b);
       }
@@ -452,14 +477,17 @@
         mkBtn('Delete', '', resetRecorder)
       );
     }
-    if (micAnchor) micAnchor.classList.toggle('ytpro-rec-on', state === 'recording');
+    for (const m of document.querySelectorAll('.ytpro-mic-wrap button')) {
+      m.classList.toggle('ytpro-rec-on', state === 'recording' && m === currentMic());
+    }
     positionRec();
     updateRecorderVisibility();
   }
 
   function positionRec() {
-    if (micAnchor && micAnchor.isConnected) {
-      const r = micAnchor.getBoundingClientRect();
+    const mic = currentMic();
+    if (mic && mic.isConnected) {
+      const r = mic.getBoundingClientRect();
       rec.style.right = 'auto';
       rec.style.bottom = 'auto';
       const h = rec.offsetHeight || 40;
@@ -476,11 +504,12 @@
   window.addEventListener('resize', positionRec);
 
   async function startRecording() {
-    if (state !== 'idle') return;
+    if (state !== 'idle' || starting) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       toast('The microphone only works on HTTPS pages.', true);
       return;
     }
+    starting = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (err) {
@@ -493,6 +522,8 @@
         8000
       );
       return;
+    } finally {
+      starting = false;
     }
     const mime = ['audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
     chunks = [];
@@ -538,6 +569,7 @@
   function resetRecorder() {
     recorded = null;
     mediaRecorder = null;
+    activeMic = null;
     chunks = [];
     state = 'idle';
     renderRec();
@@ -604,9 +636,11 @@
       b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (state === 'recording') return stopRecording();
+        if (starting) return;
+        activeMic = b;
         if (state === 'idle') startRecording();
-        else if (state === 'recording') stopRecording();
-        else positionRec();
+        else positionRec(); // a finished recording moves to this editor
       });
       w.append(b);
       wrap.insertAdjacentElement('beforebegin', w);

@@ -1,4 +1,4 @@
-/* YouTrack PRO — page-world helper.
+/* Toolkit for YouTrack — page-world helper (open source, MIT).
  * YouTrack's "Attach files" button creates a detached <input type="file"> and calls .click() on it.
  * When a voice message is pending, we answer that click with our file instead of opening the file dialog.
  * (Must run in the page's own JS world, so it is registered with "world": "MAIN".)
