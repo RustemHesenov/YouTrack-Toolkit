@@ -107,7 +107,7 @@ Recording works only on HTTPS pages, and Chrome asks for microphone permission t
 
 ## Privacy
 
-**Your data stays between your browser and your YouTrack.**
+**Your data stays between your browser and your YouTrack.** Full text: [Privacy Policy](PRIVACY.md).
 
 - No analytics, telemetry, ads, remote code or external servers.
 - Attachments are fetched from your YouTrack with your existing session and rendered locally inside an extension page.
