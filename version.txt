@@ -1,0 +1,10 @@
+YouTrack PRO
+Version: 1.2.2
+Released: 2026-12-02
+
+Changelog
+1.2.2 - Icon now uses the real YouTrack logo shape (with a small play badge).
+1.2.1 - Fixed duplicate mic button; new YouTrack-style icon.
+1.2.0 - Clicking a .docx/.pdf/audio file (link or attachment tile) opens the preview directly. Ctrl/Cmd/Shift/Alt+click keeps the default behaviour; Download is in the preview header.
+1.1.0 - English UI, native YouTrack look (Ring UI), preview button on attachment tiles, mic button in comment toolbar, attach via YouTrack native flow, youtrack.etsn.az enabled by default.
+1.0.0 - Initial release: .docx/.pdf preview, audio playback, voice message recorder.

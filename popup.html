@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YouTrack PRO</title>
+<style>
+  body { font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; width: 320px; margin: 0; padding: 16px; color: #27282e; background: #fff; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .muted { color: #6c707e; }
+  #status { margin: 10px 0; padding: 8px 10px; border-radius: 4px; background: #f7f8fa; box-shadow: inset 0 0 0 1px #dfe1e5; }
+  #status.on { background: #edf3ff; box-shadow: inset 0 0 0 1px #a0bdf8; }
+  button { font: inherit; font-size: 12px; height: 28px; padding: 0 16px; border-radius: 4px; border: 0; background: #3369d6; color: #fff; cursor: pointer; width: 100%; }
+  button:hover { background: #315fbd; }
+  button:disabled { opacity: .5; cursor: default; }
+  ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-top: 1px solid #dfe1e5; }
+  li button { width: auto; background: transparent; color: #cc3645; padding: 0 8px; height: 22px; }
+  li button:hover { background: #fdeef0; }
+  ul:empty { display: none; }
+</style>
+</head>
+<body>
+  <h1>YouTrack PRO</h1>
+  <div class="muted">.docx / .pdf preview · voice messages</div>
+  <div id="status">…</div>
+  <button id="enable" hidden>Enable on this site</button>
+  <div class="muted" id="listTitle" hidden style="margin-top:12px">Added sites:</div>
+  <ul id="sites"></ul>
+  <script src="popup.js"></script>
+</body>
+</html>
